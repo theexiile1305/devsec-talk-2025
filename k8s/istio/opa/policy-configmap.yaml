@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: opa-policy
+  namespace: app
+data:
+  policy.rego: |
+    package istio.authz
+
+    default allow = false
+
+    # require scope pay:write for payments service
+    allow {
+      input.attributes.request.http.host == "ui.local.ztrust.test"
+      input.attributes.request.http.path == "/payments"
+      some i
+      scopes := input.parsed_body.jwt.scope
+      contains(scopes, "pay:write")
+    }
+
+    contains(arr, val) {
+      arr[_] == val
+    }

@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Zero Trust Lab UI</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; }
+    button { padding: .6rem 1rem; margin-right: .5rem; }
+    pre { background: #111; color: #0f0; padding: 1rem; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Zero Trust Lab UI</h1>
+  <p>Host: <code>ui.local.ztrust.test</code> (via Istio Ingress)</p>
+  <div>
+    <button onclick="hit('/orders')">GET /orders</button>
+    <button onclick="hit('/call-payments')">GET /call-payments (TE)</button>
+    <button onclick="hit('/payments')">GET /payments</button>
+  </div>
+  <h3>Result</h3>
+  <pre id="out"></pre>
+  <script>
+    async function hit(path) {
+      const out = document.getElementById('out');
+      out.textContent = '...';
+      try {
+        const r = await fetch(path, { headers: window.lastAuth ? { 'Authorization': window.lastAuth } : {} });
+        const text = await r.text();
+        out.textContent = r.status + ' ' + r.statusText + '\n' + text;
+      } catch (e) {
+        out.textContent = 'ERR: ' + e.message;
+      }
+    }
+  </script>
+</body>
+</html>

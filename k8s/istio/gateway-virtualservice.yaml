@@ -1,0 +1,61 @@
+apiVersion: networking.istio.io/v1beta1
+kind: Gateway
+metadata:
+  name: ztrust-gateway
+  namespace: app
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+  - port:
+      number: 80
+      name: http
+      protocol: HTTP
+    hosts:
+    - ui.local.ztrust.test
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: ztrust-vs
+  namespace: app
+spec:
+  hosts:
+  - ui.local.ztrust.test
+  gateways:
+  - ztrust-gateway
+  http:
+  - match:
+    - uri:
+        exact: /
+    - uri:
+        prefix: /static
+    route:
+    - destination:
+        host: ui.app.svc.cluster.local
+        port:
+          number: 8080
+  - match:
+    - uri:
+        prefix: /orders
+    route:
+    - destination:
+        host: orders.app.svc.cluster.local
+        port:
+          number: 8080
+  - match:
+    - uri:
+        prefix: /call-payments
+    route:
+    - destination:
+        host: orders.app.svc.cluster.local
+        port:
+          number: 8080
+  - match:
+    - uri:
+        prefix: /payments
+    route:
+    - destination:
+        host: payments.app.svc.cluster.local
+        port:
+          number: 8080

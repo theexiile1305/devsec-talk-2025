@@ -1,0 +1,27 @@
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-orders-with-scope
+  namespace: app
+spec:
+  selector:
+    matchLabels:
+      app: orders
+  action: ALLOW
+  rules:
+  - when:
+    - key: request.auth.claims[scope]
+      values: ["orders:read"]
+---
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: deny-orders-default
+  namespace: app
+spec:
+  selector:
+    matchLabels:
+      app: orders
+  action: DENY
+  rules:
+  - {}  # deny everything else

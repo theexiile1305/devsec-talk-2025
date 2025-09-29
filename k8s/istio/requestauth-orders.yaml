@@ -1,0 +1,12 @@
+apiVersion: security.istio.io/v1beta1
+kind: RequestAuthentication
+metadata:
+  name: jwt-ztrust
+  namespace: app
+spec:
+  selector:
+    matchLabels:
+      app: orders
+  jwtRules:
+  - issuer: "http://keycloak.keycloak.svc.cluster.local:8080/realms/ztrust"
+    jwksUri: "http://keycloak.keycloak.svc.cluster.local:8080/realms/ztrust/protocol/openid-connect/certs"

@@ -1,0 +1,57 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: opa-config
+  namespace: app
+data:
+  config.yaml: |
+    services:
+      - name: static
+    plugins:
+      envoy_ext_authz_grpc:
+        addr: :9191
+        query: data.istio.authz.allow
+    decision_logs:
+      console: true
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opa-authz
+  namespace: app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: opa-authz
+  template:
+    metadata:
+      labels:
+        app: opa-authz
+    spec:
+      containers:
+      - name: opa
+        image: openpolicyagent/opa:0.62.1-envoy
+        args:
+        - "run"
+        - "--server"
+        - "--config-file=/config/config.yaml"
+        - "--addr=localhost:8181"
+        - "--diagnostic-addr=0.0.0.0:8282"
+        - "--set=decision_logs.console=true"
+        volumeMounts:
+        - mountPath: /config
+          name: config
+        - mountPath: /policy
+          name: policy
+        ports:
+        - containerPort: 9191
+        - containerPort: 8181
+        - containerPort: 8282
+      volumes:
+      - name: config
+        configMap:
+          name: opa-config
+      - name: policy
+        configMap:
+          name: opa-policy
